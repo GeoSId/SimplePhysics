@@ -1578,6 +1578,7 @@ internal fun DrawScope.drawExperimentIllustration(id: String) {
         "leidenfrost_effect" -> drawLeidenfrostIllustration(w, h)
         "stirling_engine" -> drawStirlingEngineIllustration(w, h)
         "maxwells_demon" -> drawMaxwellsDemonIllustration(w, h)
+        "fourier_heat_conduction" -> drawFourierHeatIllustration(w, h)
         "kepler_orbits" -> {
             val cx = w * 0.5f
             val cy = h * 0.5f
@@ -5716,6 +5717,183 @@ private fun DrawScope.drawMaxwellsDemonIllustration(w: Float, h: Float) {
         val bitColor = if (idx % 2 == 0) CoralNeon else CyanNeon
         drawCircle(bitColor, 2.5f, Offset(dotX, badgeTop + badgeH * 0.5f))
     }
+}
+
+/**
+ * DAY 48: Fourier Heat Conduction in Solids
+ * Features a solid metal conduction bar with thermodynamic heat colormap gradient
+ * (incandescent white-hot left -> fiery coral -> warm amber -> ice cyan right),
+ * a blowtorch heat source on the left, an ice heat sink on the right,
+ * heat flux vectors (q = -k·∇T), and an upper inset temperature distribution curve T(x).
+ */
+private fun DrawScope.drawFourierHeatIllustration(w: Float, h: Float) {
+    val rodLeft = w * 0.12f
+    val rodRight = w * 0.88f
+    val rodW = rodRight - rodLeft
+    val rodTop = h * 0.54f
+    val rodH = 18f
+
+    // 1. Upper Inset Temperature Profile Curve T(x)
+    val chartTop = h * 0.14f
+    val chartH = h * 0.28f
+    val chartBot = chartTop + chartH
+
+    // Chart card background
+    drawRoundRect(
+        color = Color(0xCC0F172A),
+        topLeft = Offset(rodLeft - 6f, chartTop - 6f),
+        size = Size(rodW + 12f, chartH + 12f),
+        cornerRadius = CornerRadius(5f, 5f)
+    )
+    drawRoundRect(
+        color = ScienceBorder.copy(alpha = 0.45f),
+        topLeft = Offset(rodLeft - 6f, chartTop - 6f),
+        size = Size(rodW + 12f, chartH + 12f),
+        cornerRadius = CornerRadius(5f, 5f),
+        style = Stroke(width = 1f)
+    )
+
+    // Axes
+    drawLine(Color.White.copy(alpha = 0.35f), Offset(rodLeft, chartBot), Offset(rodRight, chartBot), 1f)
+    drawLine(Color.White.copy(alpha = 0.35f), Offset(rodLeft, chartBot), Offset(rodLeft, chartTop), 1f)
+
+    // Temperature distribution curve T(x)
+    val curvePath = Path().apply {
+        moveTo(rodLeft, chartTop + 4f)
+        quadraticTo(
+            rodLeft + rodW * 0.42f, chartTop + chartH * 0.32f,
+            rodRight, chartBot - 4f
+        )
+    }
+    val fillPath = Path().apply {
+        moveTo(rodLeft, chartBot)
+        lineTo(rodLeft, chartTop + 4f)
+        quadraticTo(
+            rodLeft + rodW * 0.42f, chartTop + chartH * 0.32f,
+            rodRight, chartBot - 4f
+        )
+        lineTo(rodRight, chartBot)
+        close()
+    }
+    drawPath(
+        path = fillPath,
+        brush = Brush.verticalGradient(
+            colors = listOf(CoralNeon.copy(alpha = 0.35f), Color.Transparent),
+            startY = chartTop,
+            endY = chartBot
+        )
+    )
+    drawPath(
+        path = curvePath,
+        brush = Brush.horizontalGradient(
+            colors = listOf(CoralNeon, AmberVibrant, CyanNeon),
+            startX = rodLeft,
+            endX = rodRight
+        ),
+        style = Stroke(width = 2f, cap = StrokeCap.Round)
+    )
+
+    // 2. Solid Metal Conduction Bar with Thermal Heat Colormap
+    val rodBrush = Brush.horizontalGradient(
+        colors = listOf(
+            Color.White,
+            Color(0xFFFEF08A),
+            CoralNeon,
+            AmberVibrant,
+            Color(0xFF38BDF8),
+            CyanNeon,
+            Color(0xFF0284C7)
+        ),
+        startX = rodLeft,
+        endX = rodRight
+    )
+    drawRoundRect(
+        brush = rodBrush,
+        topLeft = Offset(rodLeft, rodTop),
+        size = Size(rodW, rodH),
+        cornerRadius = CornerRadius(3f, 3f)
+    )
+    drawRoundRect(
+        color = ScienceBorder,
+        topLeft = Offset(rodLeft, rodTop),
+        size = Size(rodW, rodH),
+        cornerRadius = CornerRadius(3f, 3f),
+        style = Stroke(width = 1.6f)
+    )
+
+    // Top metallic highlight
+    drawRoundRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.White.copy(alpha = 0.5f), Color.Transparent),
+            startY = rodTop,
+            endY = rodTop + rodH * 0.45f
+        ),
+        topLeft = Offset(rodLeft, rodTop),
+        size = Size(rodW, rodH * 0.45f),
+        cornerRadius = CornerRadius(3f, 3f)
+    )
+
+    // 3. Heat Flux Vectors (q = -k·∇T) along bottom of rod
+    val arrowY = rodTop + rodH + 8f
+    val arrowXs = listOf(rodLeft + rodW * 0.20f, rodLeft + rodW * 0.45f, rodLeft + rodW * 0.70f)
+    arrowXs.forEach { ax ->
+        val arrowLen = 16f
+        drawLine(CoralNeon.copy(alpha = 0.85f), Offset(ax, arrowY), Offset(ax + arrowLen, arrowY), 1.6f, StrokeCap.Round)
+        val aHead = Path().apply {
+            moveTo(ax + arrowLen, arrowY)
+            lineTo(ax + arrowLen - 4f, arrowY - 2.5f)
+            lineTo(ax + arrowLen - 4f, arrowY + 2.5f)
+            close()
+        }
+        drawPath(aHead, CoralNeon)
+    }
+
+    // 4. Blowtorch Heat Source on Left End
+    val torchX = rodLeft - 4f
+    val torchY = rodTop + rodH * 0.5f
+    // Flame
+    val flamePath = Path().apply {
+        moveTo(torchX - 14f, torchY - 6f)
+        quadraticTo(torchX + 4f, torchY, torchX - 14f, torchY + 6f)
+        close()
+    }
+    drawPath(
+        path = flamePath,
+        brush = Brush.horizontalGradient(
+            colors = listOf(CoralNeon, AmberVibrant, Color.White),
+            startX = torchX - 14f,
+            endX = torchX + 4f
+        )
+    )
+    // Nozzle
+    drawRect(
+        color = Color(0xFF64748B),
+        topLeft = Offset(torchX - 22f, torchY - 4f),
+        size = Size(9f, 8f)
+    )
+
+    // 5. Ice Sink Block on Right End
+    val sinkX = rodRight + 2f
+    val sinkY = rodTop - 3f
+    val sinkW = 12f
+    val sinkH = rodH + 6f
+    drawRoundRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(CyanNeon.copy(alpha = 0.55f), Color(0xFF0284C7)),
+            startY = sinkY,
+            endY = sinkY + sinkH
+        ),
+        topLeft = Offset(sinkX, sinkY),
+        size = Size(sinkW, sinkH),
+        cornerRadius = CornerRadius(2f, 2f)
+    )
+    drawRoundRect(
+        color = CyanNeon,
+        topLeft = Offset(sinkX, sinkY),
+        size = Size(sinkW, sinkH),
+        cornerRadius = CornerRadius(2f, 2f),
+        style = Stroke(width = 1.2f)
+    )
 }
 
 

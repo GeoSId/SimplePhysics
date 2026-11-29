@@ -826,7 +826,7 @@ object ExperimentRegistry {
             magicPhenomenonRes = Res.string.exp_fourier_heat_conduction_magic,
             sciencePrincipleRes = Res.string.exp_fourier_heat_conduction_principle,
             formulaTitleRes = Res.string.exp_fourier_heat_conduction_formula_title,
-            formula = "\\mathbf{q} = -k \\nabla T, \\quad \\frac{\\partial T}{\\partial t} = \\alpha \\nabla^2 T",
+            formula = "q = -k·∇T,  ∂T/∂t = α·∇²T,  α = k/(ρ·c_p)",
             howToTryAtHomeRes = Res.string.exp_fourier_heat_conduction_how_to
         ),
         PhysicsExperiment(

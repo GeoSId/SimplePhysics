@@ -1,0 +1,115 @@
+{
+  "day": 48,
+  "curiosity": "Why does an ice cube melt 10x faster on an aluminum pan than on a plastic board at the exact same temperature?",
+  "titles": {
+    "desktop": "The Secret Physics of Heat Conduction: Why Metals Burn Fast",
+    "shorts": "Why Metals Burn Fast! Fourier Heat Secrets #Shorts"
+  },
+  "desktop_mission": {
+    "mission_title": "Day 48: Fourier Heat Conduction in Solids",
+    "mission_sub": "Thermal Conductivity, Diffusivity & 1D Diffusion",
+    "voice_mission": "Today we're simulating Fourier's law of thermal conduction, transient heat diffusion, and composite thermal barriers in Kotlin.",
+    "math_cards": [
+      [
+        "FOURIER'S LAW OF CONDUCTION",
+        "q = -k · ∇T",
+        "Heat flux is proportional to thermal conductivity and the negative spatial temperature gradient"
+      ],
+      [
+        "1D HEAT DIFFUSION EQUATION",
+        "∂T/∂t = α · (∂²T/∂x²),  α = k / (ρ · c_p)",
+        "Thermal diffusivity governs the propagation rate of transient thermal waves through solid media"
+      ],
+      [
+        "INTERFACE CONTINUITY IN COMPOSITES",
+        "k_A · (dT_A/dx) = k_B · (dT_B/dx)",
+        "Energy conservation mandates continuous heat flux across material junctions, steepening gradients in insulators"
+      ]
+    ],
+    "voice_math": "The core physics: Fourier's law of conduction, the transient heat diffusion equation, and interface flux continuity."
+  },
+  "fact_cards": [
+    [
+      "Fourier's Law",
+      "q = -k · ∇T"
+    ],
+    [
+      "Diffusion Equation",
+      "∂T/∂t = α · ∇²T"
+    ],
+    [
+      "Thermal Diffusivity",
+      "α = k / (ρ · c_p)"
+    ]
+  ],
+  "math_steps": [
+    {
+      "step_num": 1,
+      "badge": "EQUATION 1 OF 3 • FOURIER HEAT FLUX",
+      "formula": "q = -k · (∂T/∂x),  Q̇ = -k · A · (ΔT / L)",
+      "note": "Conductive heat flux flows from high to low temperature proportional to conductivity k",
+      "color": [
+        0,
+        220,
+        255
+      ],
+      "code": "// 1. Real-time Fourier conductive heat flux calculation\nval kRef = nodeConductivity[0]\nval dTdx = abs(temperatureGrid[1] - temperatureGrid[0]) / dx\nval maxHeatFluxKWm2 = (kRef * dTdx) / 1000f\n",
+      "sub_icon": "🔥",
+      "sub_tag": "STEP 1 • FOURIER FLUX",
+      "sub_title": "Heat Flux Rate",
+      "sub_desc": "Computes thermal energy transfer rate per unit cross-sectional area."
+    },
+    {
+      "step_num": 2,
+      "badge": "EQUATION 2 OF 3 • TRANSIENT HEAT DIFFUSION",
+      "formula": "∂T/∂t = α · (∂²T/∂x²) - (h · P / (ρ · c_p · A)) · (T - T_amb)",
+      "note": "Second spatial derivative of temperature drives local rate of heating or cooling",
+      "color": [
+        255,
+        215,
+        65
+      ],
+      "code": "// 2. Explicit FTCS finite-difference diffusion with convection loss\nval laplacian = (prevTemps[i + 1] - 2f * prevTemps[i] + prevTemps[i - 1]) / dxSq\nval convLoss = (convectionLossCoeff * 0.08f) * (prevTemps[i] - ambientTempC)\nval deltaT = (alphaSI * laplacian - convLoss * 0.001f) * subDt\ntemperatureGrid[i] = (prevTemps[i] + deltaT).coerceIn(-10f, 1000f)\n",
+      "sub_icon": "📈",
+      "sub_tag": "STEP 2 • DIFFUSION SOLVER",
+      "sub_title": "Laplacian Curvature",
+      "sub_desc": "Updates spatial temperature profile using explicit finite differences."
+    },
+    {
+      "step_num": 3,
+      "badge": "EQUATION 3 OF 3 • DIFFUSIVITY & THERMAL BARRIERS",
+      "formula": "α = k / (ρ · c_p),  q_interface = -k_A · (dT_A/dx) = -k_B · (dT_B/dx)",
+      "note": "Thermal diffusivity determines propagation speed; insulating layers steepen gradients",
+      "color": [
+        255,
+        110,
+        64
+      ],
+      "code": "// 3. Material thermal diffusivity and composite rod mapping\nval alphaSI = nodeDiffusivity[i] * 1e-6f\n// Composite bar: Copper (k=385) -> Steel (k=50) -> Insulator (k=1.2)\nval kLocal = nodeConductivity[i]\n",
+      "sub_icon": "🛡️",
+      "sub_tag": "STEP 3 • MATERIAL DIFFUSIVITY",
+      "sub_title": "Thermal Wave Speed",
+      "sub_desc": "Calculates thermal diffusivity and composite multi-material barrier dynamics."
+    }
+  ],
+  "mystery": {
+    "en": "Why does an ice cube melt 10x faster on an aluminum pan than on a plastic board at the exact same temperature?"
+  },
+  "phenomenon": {
+    "en": {
+      "tag": "★ FOURIER HEAT CONDUCTION IN SOLIDS",
+      "title": "Heat Conduction in Solids",
+      "teaser": "Thermal energy diffuses through atomic lattices and free electrons, governed by Fourier's law and material diffusivity."
+    }
+  },
+  "narration": {
+    "en": {
+      "hook": "Why does an ice cube melt 10 times faster on cold metal than on room-temperature wood?",
+      "math": "Fourier's law states that heat flux is proportional to conductivity and the negative temperature gradient.",
+      "question": "Can we simulate transient heat diffusion, finite-difference lattices, and thermal barriers live in Kotlin Multiplatform?",
+      "code_intro": "Written in Kotlin Multiplatform.",
+      "code_tip": "We solve the 1D diffusion equation across 60 discrete nodes with explicit sub-stepping on Canvas.",
+      "payoff": "Fourier heat conduction and thermal diffusion running live in Kotlin."
+    }
+  }
+}
