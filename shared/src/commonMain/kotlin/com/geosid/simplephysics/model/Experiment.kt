@@ -841,7 +841,7 @@ object ExperimentRegistry {
             magicPhenomenonRes = Res.string.exp_blackbody_radiation_magic,
             sciencePrincipleRes = Res.string.exp_blackbody_radiation_principle,
             formulaTitleRes = Res.string.exp_blackbody_radiation_formula_title,
-            formula = "u(\\lambda, T) = \\frac{8\\pi h c}{\\lambda^5 \\left(e^{\\frac{hc}{\\lambda k_B T}} - 1\\right)}, \\quad \\lambda_{max} T = 2.898 \\times 10^{-3} \\text{ m K}",
+            formula = "B(λ, T) = (2hc²/λ⁵) / (e^(hc/λk_BT) - 1),  λ_max·T = 2.898×10⁻³ m·K,  j* = ε·σ·T⁴",
             howToTryAtHomeRes = Res.string.exp_blackbody_radiation_how_to
         ),
         // ==========================================

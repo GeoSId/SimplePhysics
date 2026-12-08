@@ -1,0 +1,115 @@
+{
+  "day": 49,
+  "curiosity": "If our Sun's peak emission wavelength is green light at 502 nm, why does the Sun look pure white instead of bright green?",
+  "titles": {
+    "desktop": "The Hidden Physics of Blackbody Radiation: How Quantum Saved Light",
+    "shorts": "Why Hot Metal Glows Blue! Blackbody Quantum Secret #Shorts"
+  },
+  "desktop_mission": {
+    "mission_title": "Day 49: Blackbody Radiation & Planck Curves",
+    "mission_sub": "Thermal Emission Spectra & Wien's Displacement Law",
+    "voice_mission": "Today we're simulating Planck's blackbody radiation law, Wien's displacement shift, and the ultraviolet catastrophe in Kotlin.",
+    "math_cards": [
+      [
+        "PLANCK'S SPECTRAL RADIANCE LAW",
+        "B(λ, T) = (2·h·c² / λ⁵) / (e^(h·c / (λ·k_B·T)) - 1)",
+        "Quantized photon packets suppress short-wavelength emission, resolving the classical ultraviolet catastrophe"
+      ],
+      [
+        "WIEN'S DISPLACEMENT LAW",
+        "λ_max · T = 2.898 × 10⁻³ m·K",
+        "Peak emitted wavelength shifts inversely with temperature from infrared red to solar white and stellar blue"
+      ],
+      [
+        "STEFAN-BOLTZMANN RADIATED FLUX",
+        "j* = ε · σ · T⁴,  E_photon = h · c / λ",
+        "Total radiated power scales with the fourth power of absolute temperature across all quantized wavelengths"
+      ]
+    ],
+    "voice_math": "The core physics: Planck's spectral radiance law, Wien's peak displacement, and the Stefan-Boltzmann fourth-power flux law."
+  },
+  "fact_cards": [
+    [
+      "Planck's Law",
+      "B(λ, T) = (2hc²/λ⁵) / (e^(hc/λk_BT) - 1)"
+    ],
+    [
+      "Wien's Peak Law",
+      "λ_max · T = 2.898 × 10⁻³ m·K"
+    ],
+    [
+      "Stefan-Boltzmann",
+      "j* = ε · σ · T⁴"
+    ]
+  ],
+  "math_steps": [
+    {
+      "step_num": 1,
+      "badge": "EQUATION 1 OF 3 • PLANCK SPECTRAL RADIANCE",
+      "formula": "B(λ, T) = ε · (2·h·c² / λ⁵) / (e^(h·c / (λ·k_B·T)) - 1)",
+      "note": "Energy quantization cuts off high-frequency UV divergence where classical Rayleigh-Jeans fails",
+      "color": [
+        0,
+        220,
+        255
+      ],
+      "code": "// 1. Exact Planck spectral radiance evaluator in SI units\nval lambdaM = lambdaNm * 1e-9\nval exponent = (H_PLANCK * C_LIGHT) / (lambdaM * K_BOLTZMANN * tempK)\nval denom = lambdaM.pow(5.0) * (exp(exponent) - 1.0)\nval radiance = emissivity * (2.0 * H_PLANCK * C_LIGHT * C_LIGHT / denom)\n",
+      "sub_icon": "🌈",
+      "sub_tag": "STEP 1 • QUANTUM SPECTRUM",
+      "sub_title": "Planck Curve",
+      "sub_desc": "Evaluates quantized blackbody spectral radiance across UV, visible, and IR bands."
+    },
+    {
+      "step_num": 2,
+      "badge": "EQUATION 2 OF 3 • WIEN'S DISPLACEMENT LAW",
+      "formula": "λ_max = b / T,  b = 2.8978 × 10⁻³ m·K",
+      "note": "Heating an object pushes its peak radiation wavelength sharply toward blue and ultraviolet",
+      "color": [
+        255,
+        215,
+        65
+      ],
+      "code": "// 2. Wien's displacement peak wavelength and photon energy\nval lambdaMaxNm = (WIEN_B / tempK.toDouble()) * 1e9\nval probeEnergyEv = ((HC_EV_NM / probeLambdaNm.toDouble()) * 100.0).roundToInt() / 100.0\n",
+      "sub_icon": "🔥",
+      "sub_tag": "STEP 2 • SPECTRAL SHIFT",
+      "sub_title": "Wien Peak",
+      "sub_desc": "Tracks the exact peak emission wavelength and individual photon energy in eV."
+    },
+    {
+      "step_num": 3,
+      "badge": "EQUATION 3 OF 3 • STEFAN-BOLTZMANN & UV CATASTROPHE",
+      "formula": "j* = ε · σ · T⁴,  B_RJ(λ, T) = 2·c·k_B·T / λ⁴",
+      "note": "Total power explodes as T to the fourth while classical Rayleigh-Jeans diverges to infinity",
+      "color": [
+        255,
+        110,
+        64
+      ],
+      "code": "// 3. Stefan-Boltzmann total flux and classical Rayleigh-Jeans comparison\nval totalFluxWm2 = emissivity.toDouble() * STEFAN_BOLTZMANN * tempK.toDouble().pow(4.0)\nval rjRadiance = emissivity * (2.0 * C_LIGHT * K_BOLTZMANN * tempK) / lambdaM.pow(4.0)\n",
+      "sub_icon": "⭐",
+      "sub_tag": "STEP 3 • TOTAL FLUX",
+      "sub_title": "Fourth-Power Law",
+      "sub_desc": "Computes total radiated flux and overlays the classical UV catastrophe divergence."
+    }
+  ],
+  "mystery": {
+    "en": "If our Sun's peak emission wavelength is green light at 502 nm, why does the Sun look pure white instead of bright green?"
+  },
+  "phenomenon": {
+    "en": {
+      "tag": "★ BLACKBODY RADIATION & PLANCK CURVES",
+      "title": "Blackbody Radiation",
+      "teaser": "Heating a glowing cavity shifts its spectrum from red to blue, revealing the quantum birth of physics that solved the UV catastrophe."
+    }
+  },
+  "narration": {
+    "en": {
+      "hook": "Classical physics predicted that a warm toaster should blast infinite ultraviolet radiation. So why didn't it destroy the universe?",
+      "math": "Max Planck quantized light into discrete packets, taming the ultraviolet catastrophe and unlocking Wien's color shift from red to blue.",
+      "question": "Can we simulate exact Planck curves, Rayleigh-Jeans divergence, and live blackbody star colors in Kotlin Multiplatform?",
+      "code_intro": "Written in Kotlin Multiplatform.",
+      "code_tip": "We evaluate Planck's spectral radiance across 140 wavelength bins, track Wien's peak, and map temperature to real sRGB starlight on Canvas.",
+      "payoff": "Blackbody radiation and Planck's quantum curve running live in Kotlin."
+    }
+  }
+}

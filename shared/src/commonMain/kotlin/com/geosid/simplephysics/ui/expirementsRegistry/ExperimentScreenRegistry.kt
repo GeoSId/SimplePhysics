@@ -49,6 +49,7 @@ import com.geosid.simplephysics.ui.experiments.week7.Day45.LeidenfrostEffectExpe
 import com.geosid.simplephysics.ui.experiments.week7.Day46.StirlingEngineExperiment
 import com.geosid.simplephysics.ui.experiments.week7.Day47.MaxwellsDemonExperiment
 import com.geosid.simplephysics.ui.experiments.week7.Day48.FourierHeatExperiment
+import com.geosid.simplephysics.ui.experiments.week7.Day49.BlackbodyRadiationExperiment
 
 object ExperimentScreenRegistry {
     val screens: Map<String, @Composable () -> Unit> = mapOf(
@@ -106,6 +107,7 @@ object ExperimentScreenRegistry {
         "stirling_engine" to { StirlingEngineExperiment() }, //DAY 46
         "maxwells_demon" to { MaxwellsDemonExperiment() }, //DAY 47
         "fourier_heat_conduction" to { FourierHeatExperiment() }, //DAY 48
+        "blackbody_radiation" to { BlackbodyRadiationExperiment() }, //DAY 49
     )
 
     fun isReleased(id: String): Boolean = screens.containsKey(id)

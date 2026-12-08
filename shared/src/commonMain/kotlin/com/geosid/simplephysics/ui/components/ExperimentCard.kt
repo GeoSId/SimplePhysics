@@ -1579,6 +1579,7 @@ internal fun DrawScope.drawExperimentIllustration(id: String) {
         "stirling_engine" -> drawStirlingEngineIllustration(w, h)
         "maxwells_demon" -> drawMaxwellsDemonIllustration(w, h)
         "fourier_heat_conduction" -> drawFourierHeatIllustration(w, h)
+        "blackbody_radiation" -> drawBlackbodyRadiationIllustration(w, h)
         "kepler_orbits" -> {
             val cx = w * 0.5f
             val cy = h * 0.5f
@@ -5895,5 +5896,111 @@ private fun DrawScope.drawFourierHeatIllustration(w: Float, h: Float) {
         style = Stroke(width = 1.2f)
     )
 }
+
+private fun DrawScope.drawBlackbodyRadiationIllustration(w: Float, h: Float) {
+    val plotLeft = w * 0.12f
+    val plotRight = w * 0.90f
+    val plotTop = h * 0.14f
+    val plotBottom = h * 0.82f
+    val plotW = plotRight - plotLeft
+    val plotH = plotBottom - plotTop
+
+    // 1. Visible rainbow spectrum band behind Planck curves
+    val visXStart = plotLeft + plotW * 0.22f
+    val visXEnd = plotLeft + plotW * 0.44f
+    val rainbow = listOf(
+        Color(0xFF7C3AED),
+        Color(0xFF2563EB),
+        Color(0xFF06B6D4),
+        Color(0xFF22C55E),
+        Color(0xFFEAB308),
+        Color(0xFFF97316),
+        Color(0xFFEF4444)
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = rainbow.map { it.copy(alpha = 0.24f) },
+            startX = visXStart,
+            endX = visXEnd
+        ),
+        topLeft = Offset(visXStart, plotTop),
+        size = Size(visXEnd - visXStart, plotH)
+    )
+
+    // 2. Axes
+    drawLine(ScienceBorder, Offset(plotLeft, plotBottom), Offset(plotRight, plotBottom), 1.6f)
+    drawLine(ScienceBorder, Offset(plotLeft, plotTop), Offset(plotLeft, plotBottom), 1.6f)
+
+    // 3. Classical Rayleigh-Jeans UV Catastrophe dashed curve (CoralNeon)
+    val rjPath = Path().apply {
+        moveTo(plotLeft + plotW * 0.16f, plotTop + 2f)
+        cubicTo(
+            plotLeft + plotW * 0.24f, plotTop + plotH * 0.45f,
+            plotLeft + plotW * 0.48f, plotBottom - plotH * 0.15f,
+            plotRight, plotBottom - 4f
+        )
+    }
+    drawPath(
+        rjPath,
+        CoralNeon.copy(alpha = 0.75f),
+        style = Stroke(width = 1.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f)))
+    )
+
+    // 4. Lower-temp Planck curve (3000K Amber/Red)
+    val warmPath = Path().apply {
+        moveTo(plotLeft + plotW * 0.14f, plotBottom)
+        cubicTo(
+            plotLeft + plotW * 0.34f, plotBottom - plotH * 0.46f,
+            plotLeft + plotW * 0.54f, plotBottom - plotH * 0.36f,
+            plotRight, plotBottom - 3f
+        )
+    }
+    drawPath(warmPath, AmberVibrant.copy(alpha = 0.85f), style = Stroke(width = 1.8f, cap = StrokeCap.Round))
+
+    // 5. High-temp Planck curve (7500K Cyan-White) with radiant fill
+    val hotPath = Path().apply {
+        moveTo(plotLeft + plotW * 0.04f, plotBottom)
+        cubicTo(
+            plotLeft + plotW * 0.16f, plotTop + plotH * 0.06f,
+            plotLeft + plotW * 0.34f, plotTop + plotH * 0.04f,
+            plotLeft + plotW * 0.56f, plotBottom - plotH * 0.22f
+        )
+        quadraticTo(plotLeft + plotW * 0.76f, plotBottom - plotH * 0.06f, plotRight, plotBottom - 2f)
+    }
+    val hotFill = Path().apply {
+        addPath(hotPath)
+        lineTo(plotRight, plotBottom)
+        lineTo(plotLeft + plotW * 0.04f, plotBottom)
+        close()
+    }
+    drawPath(
+        hotFill,
+        brush = Brush.verticalGradient(
+            colors = listOf(CyanNeon.copy(alpha = 0.32f), Color.Transparent),
+            startY = plotTop,
+            endY = plotBottom
+        )
+    )
+    drawPath(hotPath, CyanNeon, style = Stroke(width = 2.4f, cap = StrokeCap.Round))
+
+    // 6. Wien peak dot
+    val peakPt = Offset(plotLeft + plotW * 0.27f, plotTop + plotH * 0.13f)
+    drawCircle(AmberVibrant.copy(alpha = 0.35f), 7f, peakPt)
+    drawCircle(Color.White, 3f, peakPt)
+
+    // 7. Glowing Blackbody Star Sphere in upper right
+    val starCenter = Offset(plotRight - 14f, plotTop + 14f)
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.White, CyanNeon, Color.Transparent),
+            center = starCenter,
+            radius = 16f
+        ),
+        radius = 16f,
+        center = starCenter
+    )
+    drawCircle(Color.White, 6.5f, starCenter)
+}
+
 
 
