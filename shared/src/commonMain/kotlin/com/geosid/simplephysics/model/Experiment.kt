@@ -859,7 +859,7 @@ object ExperimentRegistry {
             magicPhenomenonRes = Res.string.exp_eddy_current_braking_magic,
             sciencePrincipleRes = Res.string.exp_eddy_current_braking_principle,
             formulaTitleRes = Res.string.exp_eddy_current_braking_formula_title,
-            formula = "\\mathcal{E} = -\\frac{d\\Phi_B}{dt}, \\quad \\vec{F} = \\vec{I} \\times \\vec{B}",
+            formula = "EMF = -dΦ_B/dt,  F_eddy = b·v,  P_Joule = b·v²",
             howToTryAtHomeRes = Res.string.exp_eddy_current_braking_how_to
         ),
         PhysicsExperiment(

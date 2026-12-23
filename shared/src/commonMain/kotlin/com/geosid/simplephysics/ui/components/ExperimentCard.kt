@@ -1580,6 +1580,7 @@ internal fun DrawScope.drawExperimentIllustration(id: String) {
         "maxwells_demon" -> drawMaxwellsDemonIllustration(w, h)
         "fourier_heat_conduction" -> drawFourierHeatIllustration(w, h)
         "blackbody_radiation" -> drawBlackbodyRadiationIllustration(w, h)
+        "eddy_current_braking" -> drawEddyCurrentBrakingIllustration(w, h)
         "kepler_orbits" -> {
             val cx = w * 0.5f
             val cy = h * 0.5f
@@ -6000,6 +6001,132 @@ private fun DrawScope.drawBlackbodyRadiationIllustration(w: Float, h: Float) {
         center = starCenter
     )
     drawCircle(Color.White, 6.5f, starCenter)
+}
+
+private fun DrawScope.drawEddyCurrentBrakingIllustration(w: Float, h: Float) {
+    val cx = w * 0.48f
+    val topY = h * 0.14f
+    val botY = h * 0.86f
+    val pipeH = botY - topY
+    val innerHalfW = w * 0.14f
+    val wallW = w * 0.055f
+
+    // 1. Cutaway Copper Pipe Bore & Metallic Walls
+    drawRect(
+        color = Color(0x287C3819),
+        topLeft = Offset(cx - innerHalfW, topY),
+        size = Size(innerHalfW * 2f, pipeH)
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = listOf(Color(0xFF7C3819), Color(0xFFE58A54), Color(0xFF7C3819)),
+            startX = cx - innerHalfW - wallW,
+            endX = cx - innerHalfW
+        ),
+        topLeft = Offset(cx - innerHalfW - wallW, topY),
+        size = Size(wallW, pipeH)
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = listOf(Color(0xFF7C3819), Color(0xFFE58A54), Color(0xFF7C3819)),
+            startX = cx + innerHalfW,
+            endX = cx + innerHalfW + wallW
+        ),
+        topLeft = Offset(cx + innerHalfW, topY),
+        size = Size(wallW, pipeH)
+    )
+
+    // Pipe rim ellipses
+    val outerHalfW = innerHalfW + wallW
+    drawOval(
+        color = Color(0xFFE58A54),
+        topLeft = Offset(cx - outerHalfW, topY - 4f),
+        size = Size(outerHalfW * 2f, 8f),
+        style = Stroke(width = 1.6f)
+    )
+    drawOval(
+        color = Color(0x99E58A54),
+        topLeft = Offset(cx - outerHalfW, botY - 4f),
+        size = Size(outerHalfW * 2f, 8f),
+        style = Stroke(width = 1.4f)
+    )
+
+    // 2. Dipole B-Field Lines piercing copper walls
+    val magY = h * 0.50f
+    for (side in listOf(-1f, 1f)) {
+        val fieldPath = Path().apply {
+            moveTo(cx, magY - 12f)
+            cubicTo(
+                cx + side * (outerHalfW + 22f), magY - 26f,
+                cx + side * (outerHalfW + 22f), magY + 26f,
+                cx, magY + 12f
+            )
+        }
+        drawPath(
+            fieldPath,
+            CyanNeon.copy(alpha = 0.55f),
+            style = Stroke(width = 1.3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
+        )
+    }
+
+    // 3. Swirling Counter-Rotating Eddy Current Rings (Above: Amber, Below: Emerald)
+    val ringRx = outerHalfW + 3f
+    val ringRy = 6.5f
+    listOf(magY - 22f to AmberVibrant, magY + 22f to EmeraldNeon).forEach { (ry, col) ->
+        drawOval(
+            color = col.copy(alpha = 0.28f),
+            topLeft = Offset(cx - ringRx, ry - ringRy),
+            size = Size(ringRx * 2f, ringRy * 2f),
+            style = Stroke(width = 4.5f)
+        )
+        drawOval(
+            color = col,
+            topLeft = Offset(cx - ringRx, ry - ringRy),
+            size = Size(ringRx * 2f, ringRy * 2f),
+            style = Stroke(width = 1.8f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 5f)))
+        )
+    }
+
+    // 4. Falling Neodymium Dipole Magnet (N: CoralNeon, S: CyanNeon)
+    val magW = innerHalfW * 0.68f
+    val magH = 14f
+    drawRoundRect(
+        color = CoralNeon,
+        topLeft = Offset(cx - magW, magY - magH),
+        size = Size(magW * 2f, magH + 1f),
+        cornerRadius = CornerRadius(2.5f, 2.5f)
+    )
+    drawRoundRect(
+        color = CyanNeon,
+        topLeft = Offset(cx - magW, magY),
+        size = Size(magW * 2f, magH),
+        cornerRadius = CornerRadius(2.5f, 2.5f)
+    )
+    drawRoundRect(
+        color = Color.White.copy(alpha = 0.8f),
+        topLeft = Offset(cx - magW, magY - magH),
+        size = Size(magW * 2f, magH * 2f),
+        cornerRadius = CornerRadius(2.5f, 2.5f),
+        style = Stroke(width = 1.2f)
+    )
+
+    // 5. Opposing Force Vectors (Upward Lenz F_eddy in Emerald, Downward mg in Amber)
+    val vecX = cx + outerHalfW + 18f
+    drawLine(EmeraldNeon, Offset(vecX, magY), Offset(vecX, magY - 22f), 2.2f, StrokeCap.Round)
+    drawPath(Path().apply {
+        moveTo(vecX, magY - 24f)
+        lineTo(vecX - 4f, magY - 17f)
+        lineTo(vecX + 4f, magY - 17f)
+        close()
+    }, EmeraldNeon)
+
+    drawLine(AmberVibrant, Offset(vecX, magY), Offset(vecX, magY + 22f), 2.2f, StrokeCap.Round)
+    drawPath(Path().apply {
+        moveTo(vecX, magY + 24f)
+        lineTo(vecX - 4f, magY + 17f)
+        lineTo(vecX + 4f, magY + 17f)
+        close()
+    }, AmberVibrant)
 }
 
 

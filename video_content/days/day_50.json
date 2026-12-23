@@ -1,0 +1,115 @@
+{
+  "day": 50,
+  "curiosity": "Copper is completely non-magnetic, so if you freeze a copper pipe in liquid nitrogen, does a falling magnet drop faster or even slower?",
+  "titles": {
+    "desktop": "The Hidden Physics of Eddy Current Braking: Why Magnets Float in Copper",
+    "shorts": "Why This Magnet Defies Gravity in Copper! Lenz's Law Secret #Shorts"
+  },
+  "desktop_mission": {
+    "mission_title": "Day 50: Eddy Current Magnetic Braking",
+    "mission_sub": "Faraday Induction, Lenz's Law & Ohmic Joule Damping",
+    "voice_mission": "Today we're simulating eddy current magnetic braking, Lenz's law counter-fields, and Ohmic Joule heating in Kotlin.",
+    "math_cards": [
+      [
+        "FARADAY & LENZ BRAKING FORCE",
+        "EMF = -dΦ_B / dt,  F_eddy = b · v",
+        "Falling magnetic flux induces counter-rotating eddy currents that repel below and attract above"
+      ],
+      [
+        "EXACT DAMPING & TERMINAL VELOCITY",
+        "b = (45 / 1024) · (μ_0² · m_d² · σ · d) / R⁴,  v_t = m·g / b",
+        "Magnetic drag balances gravity in milliseconds, locking the magnet into slow-motion descent"
+      ],
+      [
+        "ENERGY CONSERVATION & JOULE HEATING",
+        "P_Joule = F_eddy · v = b · v²,  m·g·Δy = ΔK + Q_Joule",
+        "Lost gravitational potential energy converts directly into silent thermal heat inside the copper wall"
+      ]
+    ],
+    "voice_math": "The core physics: Faraday induction and Lenz braking force, the exact cylindrical damping terminal velocity, and Ohmic Joule heat conservation."
+  },
+  "fact_cards": [
+    [
+      "Lenz's Law Drag",
+      "EMF = -dΦ_B / dt,  F = b · v"
+    ],
+    [
+      "Terminal Velocity",
+      "v_t = m·g / b"
+    ],
+    [
+      "Joule Heat Power",
+      "P_Joule = b · v²"
+    ]
+  ],
+  "math_steps": [
+    {
+      "step_num": 1,
+      "badge": "EQUATION 1 OF 3 • ANALYTICAL EDDY DAMPING",
+      "formula": "b = (45 / 1024) · (μ_0² · m_d² · σ · d) / R⁴",
+      "note": "Higher pipe conductivity, thicker walls, and stronger dipole moments multiply magnetic braking power",
+      "color": [
+        0,
+        220,
+        255
+      ],
+      "code": "// 1. Exact analytical eddy current damping coefficient b (N*s/m)\nval thicknessM = wallThicknessMm * 1e-3\nval numerator = 45.0 * MU_0 * MU_0 * dipoleMomentAm2 * dipoleMomentAm2 * conductivitySm * thicknessM\nval denominator = 1024.0 * PIPE_RADIUS_M.pow(4.0)\nval dampingB = numerator / denominator\n",
+      "sub_icon": "🧲",
+      "sub_tag": "STEP 1 • LENZ DAMPING",
+      "sub_title": "Eddy Drag",
+      "sub_desc": "Computes exact electromagnetic damping from conductivity, wall thickness, and dipole strength."
+    },
+    {
+      "step_num": 2,
+      "badge": "EQUATION 2 OF 3 • TERMINAL VELOCITY DYNAMICS",
+      "formula": "m · dv/dt = m·g - b·v,  v_t = m·g / b",
+      "note": "Upward induced braking force rises with speed until it cancels gravity for anti-gravity slow motion",
+      "color": [
+        52,
+        211,
+        153
+      ],
+      "code": "// 2. Substepped equation of motion inside the conductive pipe\nval fEddy = bEff * magnetVMps\nval accel = (weightN - fEddy) / MAGNET_MASS_KG\nmagnetVMps += accel * subDt\nmagnetYM += magnetVMps * subDt\n",
+      "sub_icon": "⬇️",
+      "sub_tag": "STEP 2 • SLOW-MOTION FALL",
+      "sub_title": "Terminal Speed",
+      "sub_desc": "Integrates magnet velocity with 12 substeps per frame for stable, stiff magnetic braking."
+    },
+    {
+      "step_num": 3,
+      "badge": "EQUATION 3 OF 3 • OHMIC JOULE HEATING",
+      "formula": "P_Joule = F_eddy · v = b · v²",
+      "note": "Every joule of stopped kinetic energy warms the copper pipe through swirling resistive currents",
+      "color": [
+        255,
+        110,
+        64
+      ],
+      "code": "// 3. Ohmic Joule heating dissipation inside the copper wall\nval pJoule = bEff * magnetVMps * magnetVMps\ntotalJouleEnergyJ += pJoule * subDt\n",
+      "sub_icon": "🔥",
+      "sub_tag": "STEP 3 • ENERGY DISSIPATION",
+      "sub_title": "Joule Heat",
+      "sub_desc": "Tracks real-time electrical power converted into thermal glow along the pipe walls."
+    }
+  ],
+  "mystery": {
+    "en": "Copper is completely non-magnetic, so if you freeze a copper pipe in liquid nitrogen, does a falling magnet drop faster or even slower?"
+  },
+  "phenomenon": {
+    "en": {
+      "tag": "★ EDDY CURRENT MAGNETIC BRAKING",
+      "title": "Eddy Current Braking",
+      "teaser": "A falling magnet inside a non-magnetic copper pipe induces swirling counter-currents that brake its fall like invisible anti-gravity."
+    }
+  },
+  "narration": {
+    "en": {
+      "hook": "Copper isn't magnetic at all, yet dropping a magnet inside a copper pipe makes it fall in eerie slow motion like anti-gravity. How?",
+      "math": "Faraday's law turns motion into swirling eddy currents, and Lenz's law flips their magnetic field upward until braking cancels gravity.",
+      "question": "Can we simulate exact dipole eddy damping, counter-rotating current rings, and Joule wall heating in Kotlin Multiplatform?",
+      "code_intro": "Written in Kotlin Multiplatform.",
+      "code_tip": "We solve the analytical cylindrical damping coefficient, race copper against free fall, and map Ohmic Joule heat directly onto the pipe walls.",
+      "payoff": "Eddy current magnetic braking and Lenz's law running live in Kotlin."
+    }
+  }
+}
